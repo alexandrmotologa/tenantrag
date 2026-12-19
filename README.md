@@ -1,5 +1,7 @@
 # tenantrag
 
+Live deployment: [tenantrag.vercel.app](https://tenantrag.vercel.app)
+
 Multi-tenant RAG gateway combining PostgreSQL Row-Level Security (RLS), `pgvector` HNSW semantic search, and `tsvector` GIN lexical search through Reciprocal Rank Fusion (RRF).
 
 The application contrasts two retrieval paths side by side across four employee personas (`Intern L1`, `Sales Lead L2`, `HR Manager L3`, `CFO L4`):

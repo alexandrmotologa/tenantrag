@@ -272,7 +272,7 @@ export default function CorpusPage() {
                 value={docCode}
                 onChange={(e) => setDocCode(e.target.value)}
                 placeholder="HR-RELOC-2026"
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 font-mono-num text-xs text-[#0F172A]"
+                className="h-9 w-full rounded-md border border-[#64748B] bg-white px-3 font-mono-num text-xs text-[#0F172A]"
               />
             </div>
             <div className="sm:col-span-2">
@@ -287,7 +287,7 @@ export default function CorpusPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Relocation Stipend Addendum"
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-xs text-[#0F172A]"
+                className="h-9 w-full rounded-md border border-[#64748B] bg-white px-3 text-xs text-[#0F172A]"
               />
             </div>
           </div>
@@ -303,7 +303,7 @@ export default function CorpusPage() {
                 maxLength={64}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-xs text-[#0F172A]"
+                className="h-9 w-full rounded-md border border-[#64748B] bg-white px-3 text-xs text-[#0F172A]"
               />
             </div>
             <div>
@@ -314,7 +314,7 @@ export default function CorpusPage() {
                 id="doc-dept"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A]"
+                className="h-9 w-full rounded-md border border-[#64748B] bg-white px-2.5 text-xs text-[#0F172A]"
               >
                 {["PUBLIC", "SALES", "HR", "FINANCE", "EXEC"].map((d) => (
                   <option key={d} value={d}>
@@ -331,7 +331,7 @@ export default function CorpusPage() {
                 id="doc-clearance"
                 value={clearance}
                 onChange={(e) => setClearance(Number(e.target.value))}
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 font-mono-num text-xs text-[#0F172A]"
+                className="h-9 w-full rounded-md border border-[#64748B] bg-white px-2.5 font-mono-num text-xs text-[#0F172A]"
               >
                 <option value={1}>L1 Public</option>
                 <option value={2}>L2 Sales</option>
@@ -347,7 +347,7 @@ export default function CorpusPage() {
                 id="doc-format"
                 value={sourceFormat}
                 onChange={(e) => setSourceFormat(e.target.value as SourceFormat)}
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 font-mono-num text-xs text-[#0F172A]"
+                className="h-9 w-full rounded-md border border-[#64748B] bg-white px-2.5 font-mono-num text-xs text-[#0F172A]"
               >
                 <option value="md">Markdown (.md)</option>
                 <option value="txt">Plain text (.txt)</option>
@@ -409,7 +409,7 @@ export default function CorpusPage() {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="# Policy section&#10;Enter policy rules that will be chunked and indexed with your selected clearance level."
-                className="w-full rounded-md border border-[#CBD5E1] bg-white p-3 text-xs leading-relaxed text-[#0F172A]"
+                className="w-full rounded-md border border-[#64748B] bg-white p-3 text-xs leading-relaxed text-[#0F172A]"
               />
             </div>
           )}

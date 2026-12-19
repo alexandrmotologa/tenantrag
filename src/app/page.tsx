@@ -161,7 +161,7 @@ export default function ArenaPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Ask about salary bonus rules, § 14 UStG invoices, or SLA credits"
-              className="h-10 w-full rounded-md border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F172A] focus:outline-none"
+              className="h-10 w-full rounded-md border border-[#64748B] bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-[#475569] focus:border-[#0F172A] focus:outline-none"
             />
           </div>
           <div className="flex items-center gap-2">
