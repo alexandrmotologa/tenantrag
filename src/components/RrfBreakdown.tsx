@@ -56,7 +56,9 @@ export function RrfBreakdown({ citations, dropped, mode, rrfK }: RrfBreakdownPro
                     <td className="font-mono-num py-2 pr-3 font-semibold text-[#881337]">
                       #{d.vec_rank}
                     </td>
-                    <td className="font-mono-num py-2 pr-3 text-[#0F172A]">{d.doc_code}</td>
+                    <td className="font-mono-num whitespace-nowrap py-2 pr-3 font-medium text-[#0F172A]">
+                      {d.doc_code}
+                    </td>
                     <td className="py-2 pr-3">
                       <span
                         className={`nowrap-control font-mono-num rounded border px-1.5 py-0.5 text-[10px] font-semibold ${clearanceClass(d.clearance_required)}`}

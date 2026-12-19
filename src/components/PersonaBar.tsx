@@ -46,9 +46,9 @@ export function PersonaBar({
         <div
           role="radiogroup"
           aria-label="Employee clearance persona"
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0"
+          className="flex flex-wrap items-center gap-1.5"
         >
-          <span className="nowrap-control mr-1 flex items-center gap-1 text-xs font-medium text-[#475569]">
+          <span className="nowrap-control mr-0.5 flex items-center gap-1 text-xs font-medium text-[#475569]">
             <LockKey size={14} weight="bold" aria-hidden="true" />
             Role
           </span>
@@ -62,7 +62,7 @@ export function PersonaBar({
                 aria-checked={active}
                 disabled={disabled}
                 onClick={() => onSelectPersona(item.id)}
-                className={`nowrap-control flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
+                className={`nowrap-control flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 sm:px-2.5 ${
                   active
                     ? "border-[#0F172A] bg-[#0F172A] text-white"
                     : "border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#94A3B8] hover:bg-[#F8FAFC]"
@@ -84,7 +84,7 @@ export function PersonaBar({
         <div
           role="radiogroup"
           aria-label="Retrieval execution mode"
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+          className="flex flex-wrap items-center gap-1.5"
         >
           <button
             type="button"
@@ -92,7 +92,7 @@ export function PersonaBar({
             aria-checked={mode === "hardened_rls_rrf"}
             disabled={disabled}
             onClick={() => onSelectMode("hardened_rls_rrf")}
-            className={`nowrap-control flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
+            className={`nowrap-control flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 sm:px-3 ${
               mode === "hardened_rls_rrf"
                 ? "border-[#059669] bg-[#ECFDF5] text-[#047857]"
                 : "border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC]"
@@ -107,7 +107,7 @@ export function PersonaBar({
             aria-checked={mode === "unsafe_postfilter"}
             disabled={disabled}
             onClick={() => onSelectMode("unsafe_postfilter")}
-            className={`nowrap-control flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
+            className={`nowrap-control flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 sm:px-3 ${
               mode === "unsafe_postfilter"
                 ? "border-[#E11D48] bg-[#FFF1F2] text-[#BE123C]"
                 : "border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC]"

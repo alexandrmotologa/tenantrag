@@ -15,10 +15,10 @@ export function TopNav() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-[#FFFFFF]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="nowrap-control flex items-center gap-2 text-[#0F172A] transition-opacity hover:opacity-80"
+          className="nowrap-control flex items-center gap-1.5 text-[#0F172A] transition-opacity hover:opacity-80 sm:gap-2"
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#CBD5E1] bg-[#0F172A] text-white">
             <ShieldCheck size={16} weight="bold" aria-hidden="true" />
@@ -26,7 +26,7 @@ export function TopNav() {
           <span className="font-display text-sm font-semibold tracking-tight">tenantrag</span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <nav aria-label="Primary navigation" className="flex items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
@@ -34,7 +34,7 @@ export function TopNav() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`nowrap-control cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`nowrap-control cursor-pointer rounded-md px-2 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm ${
                   active
                     ? "bg-[#0F172A] text-white"
                     : "text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]"

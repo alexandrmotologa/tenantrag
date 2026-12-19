@@ -213,7 +213,7 @@ export default function CorpusPage() {
                         </span>
                       )}
                     </td>
-                    <td className="font-mono-num py-2.5 pr-3 font-semibold text-[#0F172A]">
+                    <td className="font-mono-num whitespace-nowrap py-2.5 pr-3 font-semibold text-[#0F172A]">
                       {doc.doc_code}
                     </td>
                     <td className="py-2.5 pr-3 text-[#0F172A]">{doc.title}</td>

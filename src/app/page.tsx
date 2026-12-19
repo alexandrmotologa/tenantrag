@@ -195,7 +195,7 @@ export default function ArenaPage() {
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {PRESET_PROBES.map((preset) => {
             const isSelected = query.trim() === preset.query;
             return (
