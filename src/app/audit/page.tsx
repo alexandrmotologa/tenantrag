@@ -111,21 +111,21 @@ export default function AuditPage() {
               <tbody className="divide-y divide-[#E2E8F0]">
                 {entries.map((e) => (
                   <tr key={e.id} className="hover:bg-[#FAFAFA]">
-                    <td className="font-mono-num py-2.5 pl-4 pr-3 font-medium text-[#0F172A]">
+                    <td className="font-mono-num whitespace-nowrap py-2.5 pl-4 pr-3 font-medium text-[#0F172A]">
                       {e.event_type}
                     </td>
-                    <td className="font-mono-num py-2.5 pr-3 text-[#334155]">
+                    <td className="font-mono-num whitespace-nowrap py-2.5 pr-3 text-[#334155]">
                       {e.persona_id === "all_roles"
                         ? "all roles"
                         : `${e.persona_id} (L${e.clearance_level})`}
                     </td>
-                    <td className="font-mono-num py-2.5 pr-3 text-[#475569]">
+                    <td className="font-mono-num whitespace-nowrap py-2.5 pr-3 text-[#475569]">
                       {e.retrieval_mode}
                     </td>
-                    <td className="font-mono-num py-2.5 pr-3 text-right text-[#0F172A]">
+                    <td className="font-mono-num whitespace-nowrap py-2.5 pr-3 text-right text-[#0F172A]">
                       {e.returned_count}
                     </td>
-                    <td className="font-mono-num py-2.5 pr-3 text-right text-[#B45309]">
+                    <td className="font-mono-num whitespace-nowrap py-2.5 pr-3 text-right text-[#B45309]">
                       {e.event_type === "query"
                         ? `${e.blocked_count} ${
                             e.details?.blocked_metric_kind === "topk_dropped"

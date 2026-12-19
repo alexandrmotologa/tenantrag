@@ -151,20 +151,20 @@ export function RrfBreakdown({ citations, dropped, mode, rrfK }: RrfBreakdownPro
                       )}
                     </div>
 
-                    <div className="grid shrink-0 grid-cols-3 gap-2 rounded-md border border-[#E2E8F0] bg-[#FAFAFA] p-2.5 lg:w-[290px]">
-                      <div>
-                        <div className="text-[10px] font-medium text-[#475569]">Vector rank</div>
-                        <div className="font-mono-num text-xs font-semibold text-[#0F172A]">
+                    <div className="grid shrink-0 grid-cols-3 gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFAFA] p-2 sm:gap-2 sm:p-2.5 lg:w-[290px]">
+                      <div className="min-w-0">
+                        <div className="whitespace-nowrap text-[10px] font-medium text-[#475569]">Vector rank</div>
+                        <div className="font-mono-num whitespace-nowrap text-xs font-semibold text-[#0F172A]">
                           {hit.vec_rank !== null ? `#${hit.vec_rank}` : "none"}
                         </div>
-                        <div className="font-mono-num text-[10px] text-[#475569]">
+                        <div className="font-mono-num whitespace-nowrap text-[10px] text-[#475569]">
                           cos {hit.cosine_similarity.toFixed(3)}
                         </div>
                       </div>
-                      <div className="border-x border-[#E2E8F0] px-2">
-                        <div className="text-[10px] font-medium text-[#475569]">Lexical rank</div>
+                      <div className="min-w-0 border-x border-[#E2E8F0] px-1.5 sm:px-2">
+                        <div className="whitespace-nowrap text-[10px] font-medium text-[#475569]">Lexical rank</div>
                         <div
-                          className="font-mono-num text-xs font-semibold text-[#0F172A]"
+                          className="font-mono-num whitespace-nowrap text-xs font-semibold text-[#0F172A]"
                           title={
                             hit.fts_rank === null
                               ? "No matching query terms in tsvector; vector rank contributes alone."
@@ -173,15 +173,15 @@ export function RrfBreakdown({ citations, dropped, mode, rrfK }: RrfBreakdownPro
                         >
                           {hit.fts_rank !== null ? `#${hit.fts_rank}` : "none"}
                         </div>
-                        <div className="font-mono-num text-[10px] text-[#475569]">
+                        <div className="font-mono-num whitespace-nowrap text-[10px] text-[#475569]">
                           ts {hit.ts_rank.toFixed(3)}
                         </div>
                       </div>
-                      <div className="pl-1">
-                        <div className="text-[10px] font-medium text-[#047857]">
+                      <div className="min-w-0 pl-0.5 sm:pl-1">
+                        <div className="whitespace-nowrap text-[10px] font-medium text-[#047857]">
                           {mode === "unsafe_postfilter" ? "Vec baseline" : "RRF score"}
                         </div>
-                        <div className="font-mono-num text-xs font-semibold text-[#047857]">
+                        <div className="font-mono-num whitespace-nowrap text-xs font-semibold text-[#047857]">
                           {hit.rrf_score.toFixed(5)}
                         </div>
                         <div className="mt-1 h-1 w-full rounded-full bg-[#E2E8F0]">
