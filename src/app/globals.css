@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-alabaster: #fafafa;
+  --color-surface: #ffffff;
+  --color-slate-ink: #0f172a;
+  --color-slate-secondary: #334155;
+  --color-slate-muted: #475569;
+  --color-hairline: #e2e8f0;
+  --color-hairline-strong: #cbd5e1;
+  --color-emerald-brand: #059669;
+  --color-emerald-ink: #047857;
+  --color-emerald-soft: #ecfdf5;
+  --color-emerald-border: #a7f3d0;
+  --color-amber-brand: #d97706;
+  --color-amber-ink: #b45309;
+  --color-amber-soft: #fffbeb;
+  --color-amber-border: #fde68a;
+  --color-crimson-brand: #e11d48;
+  --color-crimson-ink: #be123c;
+  --color-crimson-soft: #fff1f2;
+  --color-crimson-border: #fecdd3;
+  --font-display: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+  background-color: #fafafa;
+  color: #0f172a;
+}
+
+html,
+body {
+  background-color: #fafafa;
+  color: #0f172a;
+  overflow-x: clip;
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: #a7f3d0;
+  color: #0f172a;
+}
+
+* {
+  caret-color: #059669;
+}
+
+:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.nowrap-control {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.matrix-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle custom scrollbars for code/SQL panels */
+pre::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+pre::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+}

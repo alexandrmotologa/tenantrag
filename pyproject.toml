@@ -1,0 +1,31 @@
+[project]
+name = "tenantrag"
+version = "0.1.0"
+description = "Multi-tenant RBAC and PostgreSQL RLS hybrid RAG gateway using pgvector HNSW and tsvector GIN with Reciprocal Rank Fusion."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115.0,<1.0.0",
+  "uvicorn>=0.32.0,<1.0.0",
+  "pydantic>=2.9.0,<2.11.0",
+  "httpx>=0.27.2,<1.0.0",
+  "python-multipart>=0.0.12,<1.0.0",
+  "python-dotenv>=1.0.1,<2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0,<9.0.0",
+  "ruff>=0.8.0,<1.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]
