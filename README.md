@@ -46,16 +46,16 @@ The application contrasts two retrieval paths side by side across four employee 
 
 ## Ecosystem positioning
 
-An audit of the local `B:\workgit` workspace confirms zero functional overlap with neighboring projects:
+`tenantrag` has zero functional overlap with neighboring companion projects:
 
 | Project | Focus | Overlap with `tenantrag` |
 | --- | --- | --- |
-| `searchcraft` | Embedded SQLite FTS5 and vector command palette widget | None (no multi-tenant RBAC or Postgres RLS) |
-| `guardmesh` | Go HTTP reverse proxy for PII masking and EU AI Act checks | None (no vector/lexical hybrid retrieval) |
-| `ragdoctor` | Offline KB contradiction, dead-chunk, and chunking auditor | None (static audit, no runtime ACL gateway) |
-| `ragfuzz` | Go adversarial RAG fuzzer and stress tester | None (external fuzzing harness) |
-| `sqlrag` | Dual-plane `sqlglot` AST SQL router plus entity-scoped RAG | None (relational query routing, no L1..L4 RLS arena) |
-| `temporag` | Bi-temporal `tstzrange` versioned RAG and policy diffs | None (time-travel validity, no RBAC isolation) |
+| [searchcraft](https://github.com/alexandrmotologa/searchcraft) | Embedded SQLite FTS5 and vector command palette widget | None (no multi-tenant RBAC or Postgres RLS) |
+| [guardmesh](https://github.com/alexandrmotologa/guardmesh) | Go HTTP reverse proxy for PII masking and EU AI Act checks | None (no vector/lexical hybrid retrieval) |
+| [ragdoctor](https://github.com/alexandrmotologa/ragdoctor) | Offline KB contradiction, dead-chunk, and chunking auditor | None (static audit, no runtime ACL gateway) |
+| [ragfuzz](https://github.com/alexandrmotologa/ragfuzz) | Go adversarial RAG fuzzer and stress tester | None (external fuzzing harness) |
+| [sqlrag](https://github.com/alexandrmotologa/sqlrag) | Dual-plane `sqlglot` AST SQL router plus entity-scoped RAG | None (relational query routing, no L1..L4 RLS arena) |
+| [temporag](https://github.com/alexandrmotologa/temporag) | Bi-temporal `tstzrange` versioned RAG and policy diffs | None (time-travel validity, no RBAC isolation) |
 | `tenantrag` | Multi-tenant RLS pre-filtered `pgvector + tsvector` RRF gateway | Primary focus of this repository |
 
 ## Core features

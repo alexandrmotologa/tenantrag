@@ -2,7 +2,7 @@
 
 > Multi-tenant RBAC & PostgreSQL Row-Level Security (RLS) hybrid RAG gateway combining `pgvector` semantic similarity and `tsvector` lexical search via Reciprocal Rank Fusion (RRF).
 > Target positioning: Applied AI & Security Engineer, PostgreSQL / pgvector Architect, Full-Stack Python + Next.js Developer.
-> Ecosystem synergy: Solves **B2B GDPR permission isolation and pre-filtered `pgvector + tsvector` hybrid search**, maintaining 0% overlap with `searchcraft` (embedded SQLite FTS5 widget), `guardmesh` (HTTP PII proxy), and `ragdoctor` (offline knowledge-rot auditor).
+> Ecosystem synergy: Solves **B2B GDPR permission isolation and pre-filtered `pgvector + tsvector` hybrid search**, maintaining 0% overlap with [searchcraft](https://github.com/alexandrmotologa/searchcraft) (embedded SQLite FTS5 widget), [guardmesh](https://github.com/alexandrmotologa/guardmesh) (HTTP PII proxy), and [ragdoctor](https://github.com/alexandrmotologa/ragdoctor) (offline knowledge-rot auditor).
 
 ## 1. Executive Summary and Strategic Positioning
 
@@ -12,17 +12,17 @@ When an enterprise SaaS startup ingests company HR policies, board minutes, cust
 2. **Post-filter `top-K` starvation:** Developers who try fetching `LIMIT 5` from `pgvector` first and filtering by `allowed_roles` afterward in Python end up discarding 4 or all 5 rows, leaving the LLM with `0` context even though eligible documents exist in the database.
 3. **Pure semantic search misses exact IDs/terms:** Searching purely by embedding misses exact tax codes (`§ 14 UStG`), internal error codes, or SKU identifiers unless paired with PostgreSQL full-text search (`tsvector`).
 
-### 1.2 Ecosystem Audit Across `B:\workgit` (0% Overlap)
-An audit of the existing projects in `B:\workgit` confirms zero functional duplication across the closest retrieval, database, and security repositories:
-- `searchcraft`: Embedded single-binary SQLite FTS5 + vector search widget with no multi-tenant RBAC, no Postgres RLS, and no permission-leak comparisons.
-- `guardmesh`: Go reverse proxy that masks PII and classifies EU AI Act risk levels; it does not run vector/FTS retrieval.
-- `ragdoctor`: Offline knowledge-base contradiction detector, dead-chunk coverage analyzer, and A/B chunking simulator.
-- `ragfuzz`: Go adversarial fuzzer and semantic stress-tester for RAG pipelines.
-- `sqlrag`: Dual-plane query router combining `sqlglot` AST-verified read-only SQL with entity-scoped `pgvector` RAG across accounts, invoices, and incidents.
-- `temporag`: Bi-temporal versioned RAG using `tstzrange`/`daterange` + `GiST` time-travel retrieval and policy diffs.
-- `vectorgate` / `vectorsync`: Semantic LLM caching reverse proxy and CDC content-hash delta deduplication pipeline.
-- `embdb` / `hnswprobe` / `multihop` / `chunkcraft`: Embedded Go HNSW+BM25 DB, HNSW index decay profiler, SQLite multi-hop retriever, and chunking benchmark studio.
-- `authlens` / `pg-lockguard` / `queryproof` / `needlescope` / `poisonprobe`: Local OIDC/JWT inspector, PostgreSQL DDL lock linter, Text-to-SQL falsifier, long-context attention profiler, and fine-tuning dataset poisoning auditor.
+### 1.2 Ecosystem Positioning (0% Overlap)
+Positioned against related retrieval, database, and security repositories with zero functional duplication:
+- [searchcraft](https://github.com/alexandrmotologa/searchcraft): Embedded single-binary SQLite FTS5 + vector search widget with no multi-tenant RBAC, no Postgres RLS, and no permission-leak comparisons.
+- [guardmesh](https://github.com/alexandrmotologa/guardmesh): Go reverse proxy that masks PII and classifies EU AI Act risk levels; it does not run vector/FTS retrieval.
+- [ragdoctor](https://github.com/alexandrmotologa/ragdoctor): Offline knowledge-base contradiction detector, dead-chunk coverage analyzer, and A/B chunking simulator.
+- [ragfuzz](https://github.com/alexandrmotologa/ragfuzz): Go adversarial fuzzer and semantic stress-tester for RAG pipelines.
+- [sqlrag](https://github.com/alexandrmotologa/sqlrag): Dual-plane query router combining `sqlglot` AST-verified read-only SQL with entity-scoped `pgvector` RAG across accounts, invoices, and incidents.
+- [temporag](https://github.com/alexandrmotologa/temporag): Bi-temporal versioned RAG using `tstzrange`/`daterange` + `GiST` time-travel retrieval and policy diffs.
+- [vectorgate](https://github.com/alexandrmotologa/vectorgate) / [vectorsync](https://github.com/alexandrmotologa/vectorsync): Semantic LLM caching reverse proxy and CDC content-hash delta deduplication pipeline.
+- [embdb](https://github.com/alexandrmotologa/embdb) / [hnswprobe](https://github.com/alexandrmotologa/hnswprobe) / [multihop](https://github.com/alexandrmotologa/multihop) / [chunkcraft](https://github.com/alexandrmotologa/chunkcraft): Embedded Go HNSW+BM25 DB, HNSW index decay profiler, SQLite multi-hop retriever, and chunking benchmark studio.
+- [authlens](https://github.com/alexandrmotologa/authlens) / [pg-lockguard](https://github.com/alexandrmotologa/pg-lockguard) / [queryproof](https://github.com/alexandrmotologa/queryproof) / [needlescope](https://github.com/alexandrmotologa/needlescope) / [poisonprobe](https://github.com/alexandrmotologa/poisonprobe): Local OIDC/JWT inspector, PostgreSQL DDL lock linter, Text-to-SQL falsifier, long-context attention profiler, and fine-tuning dataset poisoning auditor.
 - `tenantrag` (this project): Implements **security-by-design multi-tenant RAG inside PostgreSQL**. It combines **PostgreSQL `pgvector` (`HNSW`) + `tsvector` (`GIN`)** via **Single-Transaction CTE Reciprocal Rank Fusion (RRF)** protected by **Row-Level Security (`RLS`) + Pre-Filtered ACLs** in Python 3.12 (`FastAPI`) + Next.js 15. It includes an interactive **Live Security Comparison Toggle (`Unsafe Post-Filter Demo` vs. `RLS Pre-Filtered Hybrid RRF`)** across 4 employee personas (`Intern L1`, `Sales Lead L2`, `HR Manager L3`, `CFO L4`), cross-tenant isolation (`acme-corp-demo` vs. `globex-demo`), and an automated 12-assertion leak test suite.
 
 ### 1.3 Portfolio, GitHub and LinkedIn Positioning
@@ -118,13 +118,13 @@ Inside one parameterized PostgreSQL transaction protected by RLS (`tenant_id = c
 
 ### 5.2 Hybrid Vercel Deployment & Persistence
 - **Vercel Deployment:** Root Next.js (`src/app/`) frontend + Python 3.12 FastAPI serverless routes (`api/index.py` + `vercel.json` routing `/api/(.*)` -> `/api/index.py`; local dev proxy via `next.config.ts`).
-- **Supabase Persistence:** Isolated `tenantrag_*` tables in `testeazycode` (`testeazycode-apps` / `sudzuehzbxdtnhyhgrxn`) using `pgvector` (`vector(384)`) + `tsvector` generated column + `GIN`/`HNSW` indexes + RLS.
+- **Supabase Persistence:** Isolated `tenantrag_*` tables in Supabase Postgres using `pgvector` (`vector(384)`) + `tsvector` generated column + `GIN`/`HNSW` indexes + RLS.
 - **Responsive & WCAG 2.1 AA:** Verified live on Vercel across `320px` to `1920px` (`0` overflow, `white-space: nowrap; flex-shrink: 0` on persona pills/controls) + `accesslumens` (`0` Critical/Serious).
 
 ## 6. Directory Structure
 
 ```text
-B:\workgit\tenantrag\
+tenantrag/
 ├── api/
 │   └── index.py                             # Vercel Python FastAPI ASGI entrypoint
 ├── tenantrag/
@@ -160,8 +160,8 @@ B:\workgit\tenantrag\
 1. **Phase 1: Python Hybrid RRF Engine, ACL Enforcer & Zero-Leak Tests (`tenantrag/`, `tests/`)**
    - Build RRF rank fusion, naive-post-filter vs pre-filtered-RLS execution modes, invariant assertion (`clearanceRequired <= userClearance`), deterministic local vector + BM25 fallback, and full `pytest` coverage (`python -m venv .venv`).
 2. **Phase 2: Supabase `pgvector + tsvector + RLS` Schema & FastAPI Routes**
-   - Create isolated `tenantrag_*` tables with `HNSW`, `GIN tsvector`, and RLS policies in `testeazycode` Supabase; wire `/api/query`, `/api/security-suite`, `/api/ingest`, and rate limits.
+   - Create isolated `tenantrag_*` tables with `HNSW`, `GIN tsvector`, and RLS policies in Supabase Postgres; wire `/api/query`, `/api/security-suite`, `/api/ingest`, and rate limits.
 3. **Phase 3: Next.js Security Workbench UI (`src/`)**
    - Build responsive Persona Switcher, RRF rank breakdown cards, live PostgreSQL RLS SQL drawer, 12-assertion browser security suite runner, and CSV/A4 audit exports.
-4. **Phase 4: Live Vercel Audit, Branding, Media & Portfolio Sync**
-   - Verify `pytest`, `tsc --noEmit`, `eslint .`, `next build`, deploy live on Vercel, run Playwright 6-viewport responsive check + `accesslumens`, create logo/screenshots/demo GIF (`docs/images/tenantrag_demo.gif`), update README, sync `mtlg-site` + `mtlglabs-space`, and broadcast via `B:\workgit\broadcast_x.js`.
+4. **Phase 4: Live Vercel Audit, Branding, Media & Release**
+   - Verify `pytest`, `tsc --noEmit`, `eslint .`, `next build`, deploy live on Vercel, run Playwright 6-viewport responsive check + `accesslumens`, create logo/screenshots/demo GIF (`docs/images/tenantrag_demo.gif`), and update README.

@@ -1,4 +1,4 @@
--- tenantrag isolated schema for Supabase Postgres (testeazycode-apps)
+-- tenantrag isolated schema for Supabase Postgres
 -- Enforces fail-closed Row-Level Security (RLS) with zero SECURITY DEFINER functions.
 -- Note: pgvector extension is installed in the `extensions` or `public` schema.
 
