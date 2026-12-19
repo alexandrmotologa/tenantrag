@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="squircle-clip">
+      <rect x="24" y="24" width="976" height="976" rx="220" />
+    </clipPath>
+
+    <linearGradient id="cyan-optic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f5ff" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <linearGradient id="cyan-optic-r" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00f5ff" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <linearGradient id="amber-beak" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#ea580c" />
+    </linearGradient>
+
+    <filter id="subtle-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.14" />
+    </filter>
+  </defs>
+
+  <!-- Luxury White Squircle Container -->
+  <rect x="24" y="24" width="976" height="976" rx="220" fill="#ffffff" stroke="#e2e8f0" stroke-width="6" />
+
+  <g clip-path="url(#squircle-clip)">
+    <g transform="translate(512, 512)" filter="url(#subtle-shadow)">
+
+      <!-- Massive Hexagonal Architectural Gateway -->
+      <polygon points="0,-390 338,-195 338,195 0,390 -338,195 -338,-195"
+        fill="none" stroke="#0f172a" stroke-width="40" stroke-linejoin="round" />
+
+      <polygon points="0,-352 305,-176 305,176 0,352 -305,176 -305,-176"
+        fill="none" stroke="#00f5ff" stroke-width="4" opacity="0.45" stroke-dasharray="16, 12" />
+
+      <!-- Sentinel Horned Owl scaled cleanly inside the hexagonal vault (zero border overlap) -->
+      <g transform="translate(0, 14) scale(0.86)">
+
+        <!-- 100% Watertight Solid Obsidian Silhouette -->
+        <path d="
+          M 0,-196
+          L 54,-208
+          L 114,-248
+          L 168,-282
+          L 162,-196
+          L 204,-134
+          L 228,-54
+          L 216,32
+          L 246,112
+          L 218,190
+          L 146,246
+          L 68,286
+          L 0,308
+          L -68,286
+          L -146,246
+          L -218,190
+          L -246,112
+          L -216,32
+          L -228,-54
+          L -204,-134
+          L -162,-196
+          L -168,-282
+          L -114,-248
+          L -54,-208
+          Z
+        " fill="#0b0f19" />
+
+        <!-- Left Wing & Shoulder Plates -->
+        <polygon points="-216,32 -246,112 -176,116 -164,12" fill="#1e293b" />
+        <polygon points="-246,112 -218,190 -146,172 -176,116" fill="#0f172a" />
+        <polygon points="-218,190 -146,246 -114,182 -146,172" fill="#1e293b" />
+        <polygon points="-164,12 -176,116 -114,182 -110,54" fill="#334155" />
+        <polygon points="-146,246 -68,286 -74,210 -114,182" fill="#0f172a" />
+
+        <!-- Right Wing & Shoulder Plates -->
+        <polygon points="216,32 246,112 176,116 164,12" fill="#334155" />
+        <polygon points="246,112 218,190 146,172 176,116" fill="#1e293b" />
+        <polygon points="218,190 146,246 114,182 146,172" fill="#0f172a" />
+        <polygon points="164,12 176,116 114,182 110,54" fill="#475569" />
+        <polygon points="146,246 68,286 74,210 114,182" fill="#1e293b" />
+
+        <!-- Layered RBAC Chest Armor Tiers (L1 -> L4) -->
+        <polygon points="-110,54 0,104 0,164 -116,120" fill="#1e293b" />
+        <polygon points="110,54 0,104 0,164 116,120" fill="#334155" />
+        <polygon points="-116,120 0,164 0,224 -114,182" fill="#334155" />
+        <polygon points="116,120 0,164 0,224 114,182" fill="#1e293b" />
+        <polygon points="-114,182 0,224 0,278 -74,210" fill="#1e293b" />
+        <polygon points="114,182 0,224 0,278 74,210" fill="#0f172a" />
+        <polygon points="-74,210 0,278 0,308 -68,286" fill="#0f172a" />
+        <polygon points="74,210 0,278 0,308 68,286" fill="#1e293b" />
+
+        <!-- Tier Lock Hairlines & Vault Key Core -->
+        <polyline points="-92,110 0,152 92,110" fill="none" stroke="#00f5ff" stroke-width="5" opacity="0.65" stroke-linejoin="round" stroke-linecap="round" />
+        <polyline points="-80,168 0,206 80,168" fill="none" stroke="#0284c7" stroke-width="4" opacity="0.55" stroke-linejoin="round" stroke-linecap="round" />
+        <polygon points="0,110 15,130 0,150 -15,130" fill="url(#cyan-optic)" />
+
+        <!-- Alert Ear Tufts -->
+        <polygon points="-168,-282 -114,-248 -124,-166 -162,-196" fill="#1e293b" />
+        <polygon points="-168,-282 -124,-166 -98,-172 -114,-248" fill="#334155" />
+        <polygon points="168,-282 114,-248 124,-166 162,-196" fill="#334155" />
+        <polygon points="168,-282 124,-166 98,-172 114,-248" fill="#475569" />
+
+        <!-- Crown & Forehead Crest -->
+        <polygon points="0,-196 -54,-208 -114,-248 -98,-172 0,-116" fill="#1e293b" />
+        <polygon points="0,-196 54,-208 114,-248 98,-172 0,-116" fill="#334155" />
+        <polygon points="0,-196 -18,-136 0,-106 18,-136" fill="#475569" />
+
+        <!-- Facial Disc Plates (Binocular Vector + Lexical Focus) -->
+        <polygon points="-162,-196 -204,-134 -156,-76 -98,-172" fill="#334155" />
+        <polygon points="-204,-134 -228,-54 -174,-18 -156,-76" fill="#1e293b" />
+        <polygon points="-228,-54 -216,32 -164,12 -174,-18" fill="#0f172a" />
+        <polygon points="-174,-18 -164,12 -110,54 -66,18 -88,-28" fill="#334155" />
+        <polygon points="-110,54 0,104 0,48 -66,18" fill="#475569" />
+        <polygon points="0,-116 -24,-78 -36,14 -66,18 -88,-28" fill="#1e293b" />
+
+        <polygon points="162,-196 204,-134 156,-76 98,-172" fill="#475569" />
+        <polygon points="204,-134 228,-54 174,-18 156,-76" fill="#334155" />
+        <polygon points="228,-54 216,32 164,12 174,-18" fill="#1e293b" />
+        <polygon points="174,-18 164,12 110,54 66,18 88,-28" fill="#475569" />
+        <polygon points="110,54 0,104 0,48 66,18" fill="#334155" />
+        <polygon points="0,-116 24,-78 36,14 66,18 88,-28" fill="#334155" />
+
+        <!-- Recessed Dark Eye Sockets -->
+        <polygon points="-160,-82 -106,-148 -32,-98 -52,-36 -118,-26 -172,-44" fill="#0b0f19" />
+        <polygon points="160,-82 106,-148 32,-98 52,-36 118,-26 172,-44" fill="#0b0f19" />
+
+        <!-- Unified V-Crest Titanium Brow Ridges (Great Horned Owl Field Mark) -->
+        <polygon points="0,-116 -104,-176 -166,-198 -156,-160 -104,-146 -18,-90" fill="#cbd5e1" />
+        <polygon points="0,-116 104,-176 166,-198 156,-160 104,-146 18,-90" fill="#94a3b8" />
+
+        <!-- Crisp Almond Predator Eyes with Clean Diamond Pupils & Specular Glint -->
+        <!-- Left Eye -->
+        <polygon points="-150,-74 -102,-112 -46,-80 -60,-46 -116,-40" fill="url(#cyan-optic)" />
+        <polygon points="-98,-108 -86,-76 -98,-43 -110,-76" fill="#0b0f19" />
+        <polygon points="-126,-86 -115,-95 -112,-80 -122,-76" fill="#e0f2fe" />
+
+        <!-- Right Eye -->
+        <polygon points="150,-74 102,-112 46,-80 60,-46 116,-40" fill="url(#cyan-optic-r)" />
+        <polygon points="98,-108 110,-76 98,-43 86,-76" fill="#0b0f19" />
+        <polygon points="126,-86 115,-95 112,-80 122,-76" fill="#e0f2fe" />
+
+        <!-- Subtle Cheek Ruff Facets -->
+        <polygon points="-166,-18 -118,-26 -66,18 -126,20" fill="#64748b" opacity="0.4" />
+        <polygon points="166,-18 118,-26 66,18 126,20" fill="#94a3b8" opacity="0.32" />
+
+        <!-- Hooked Raptor Beak (Amber Gold & Obsidian Ridge) -->
+        <polygon points="0,-78 -32,-26 0,50" fill="url(#amber-beak)" />
+        <polygon points="0,-78 32,-26 0,50" fill="#ea580c" />
+        <polygon points="0,-78 -11,-34 0,-18 11,-34" fill="#fef3c7" opacity="0.72" />
+
+      </g>
+    </g>
+  </g>
+</svg>
