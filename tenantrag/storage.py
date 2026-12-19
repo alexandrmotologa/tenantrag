@@ -14,7 +14,7 @@ import httpx
 
 from tenantrag.acl_guard import is_chunk_authorized
 from tenantrag.embeddings import cosine_similarity, embed_text, format_pgvector, tokenize_simple
-from tenantrag.hybrid_rrf import fuse_ranked_lists
+from tenantrag.hybrid_rrf import chunk_suffix_label, format_rrf_formula, fuse_ranked_lists
 from tenantrag.models import (
     EMBEDDING_MODEL_ID,
     AccessContext,
@@ -739,23 +739,33 @@ class SupabaseStorage:
         pool_count = 0
         for row in rows or []:
             pool_count = max(pool_count, int(row.get("authorized_pool_count") or 0))
+            v_rank = int(row["vec_rank"]) if row.get("vec_rank") is not None else None
+            f_rank = int(row["fts_rank"]) if row.get("fts_rank") is not None else None
             hits.append(
                 ChunkHit(
                     id=row["id"],
                     document_id=row["document_id"],
                     tenant_id=row["tenant_id"],
                     doc_code=row["doc_code"],
+                    chunk_label=chunk_suffix_label(str(row["id"])),
                     doc_title=row["doc_title"],
                     section_title=row["section_title"],
                     category=row["category"],
                     clearance_required=int(row["clearance_required"]),
                     allowed_departments=list(row["allowed_departments"]),
                     content=row["content"],
-                    vec_rank=int(row["vec_rank"]) if row.get("vec_rank") is not None else None,
+                    vec_rank=v_rank,
                     cosine_similarity=round(float(row.get("cosine_similarity") or 0.0), 6),
-                    fts_rank=int(row["fts_rank"]) if row.get("fts_rank") is not None else None,
+                    fts_rank=f_rank,
                     ts_rank=round(float(row.get("ts_rank") or 0.0), 6),
                     rrf_score=round(float(row.get("rrf_score") or 0.0), 8),
+                    rrf_formula=format_rrf_formula(
+                        vec_rank=v_rank,
+                        fts_rank=f_rank,
+                        rrf_k=rrf_k,
+                        w_vec=w_vec,
+                        w_fts=w_fts,
+                    ),
                 )
             )
         if not hits:

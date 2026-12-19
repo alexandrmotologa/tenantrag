@@ -47,6 +47,8 @@ export default function ArenaPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const weightsInvalid = wVec + wFts <= 0;
+
   const executeSearch = useCallback(
     async (
       nextPersona: PersonaId,
@@ -59,6 +61,12 @@ export default function ArenaPage() {
         setError("Enter at least 2 characters before running retrieval.");
         return;
       }
+      const effVec = opts?.wVec ?? wVec;
+      const effFts = opts?.wFts ?? wFts;
+      if (effVec + effFts <= 0) {
+        setError("At least one weight (w_vec or w_fts) must be greater than 0.");
+        return;
+      }
       setLoading(true);
       setError(null);
       try {
@@ -68,8 +76,8 @@ export default function ArenaPage() {
           mode: nextMode,
           top_k: opts?.topK ?? topK,
           rrf_k: opts?.rrfK ?? rrfK,
-          w_vec: opts?.wVec ?? wVec,
-          w_fts: opts?.wFts ?? wFts,
+          w_vec: effVec,
+          w_fts: effFts,
           use_ai: true,
           include_comparison: true,
         });
@@ -167,7 +175,7 @@ export default function ArenaPage() {
           <div className="flex items-center gap-2">
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || weightsInvalid}
               className="nowrap-control flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#0F172A] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60 sm:flex-none"
             >
               {loading ? (
@@ -222,56 +230,100 @@ export default function ArenaPage() {
         {showTuning && (
           <div
             id="rrf-tuning-panel"
-            className="mt-3 grid grid-cols-2 gap-3 border-t border-[#E2E8F0] pt-3 sm:grid-cols-4"
+            className="mt-3 space-y-3 border-t border-[#E2E8F0] pt-3"
           >
-            <label className="space-y-1 text-xs">
-              <span className="font-medium text-[#334155]">top_k ({topK})</span>
-              <input
-                type="range"
-                min={1}
-                max={10}
-                step={1}
-                value={topK}
-                onChange={(e) => setTopK(Number(e.target.value))}
-                className="w-full accent-[#0F172A]"
-              />
-            </label>
-            <label className="space-y-1 text-xs">
-              <span className="font-medium text-[#334155]">rrf_k ({rrfK})</span>
-              <input
-                type="range"
-                min={10}
-                max={120}
-                step={5}
-                value={rrfK}
-                onChange={(e) => setRrfK(Number(e.target.value))}
-                className="w-full accent-[#0F172A]"
-              />
-            </label>
-            <label className="space-y-1 text-xs">
-              <span className="font-medium text-[#334155]">w_vec ({wVec.toFixed(1)})</span>
-              <input
-                type="range"
-                min={0}
-                max={2}
-                step={0.1}
-                value={wVec}
-                onChange={(e) => setWVec(Number(e.target.value))}
-                className="w-full accent-[#059669]"
-              />
-            </label>
-            <label className="space-y-1 text-xs">
-              <span className="font-medium text-[#334155]">w_fts ({wFts.toFixed(1)})</span>
-              <input
-                type="range"
-                min={0}
-                max={2}
-                step={0.1}
-                value={wFts}
-                onChange={(e) => setWFts(Number(e.target.value))}
-                className="w-full accent-[#059669]"
-              />
-            </label>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <label className="space-y-1 text-xs">
+                <span className="font-mono-num font-medium text-[#334155]">top_k ({topK})</span>
+                <input
+                  type="range"
+                  min={1}
+                  max={10}
+                  step={1}
+                  value={topK}
+                  onChange={(e) => setTopK(Number(e.target.value))}
+                  className="w-full accent-[#0F172A]"
+                />
+              </label>
+              <label className="space-y-1 text-xs">
+                <span className="font-mono-num font-medium text-[#334155]">rrf_k ({rrfK})</span>
+                <input
+                  type="range"
+                  min={10}
+                  max={120}
+                  step={5}
+                  value={rrfK}
+                  onChange={(e) => setRrfK(Number(e.target.value))}
+                  className="w-full accent-[#0F172A]"
+                />
+              </label>
+              <label className="space-y-1 text-xs">
+                <span className="font-mono-num font-medium text-[#334155]">w_vec ({wVec.toFixed(1)})</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={2}
+                  step={0.1}
+                  value={wVec}
+                  onChange={(e) => setWVec(Number(e.target.value))}
+                  className="w-full accent-[#059669]"
+                />
+              </label>
+              <label className="space-y-1 text-xs">
+                <span className="font-mono-num font-medium text-[#334155]">w_fts ({wFts.toFixed(1)})</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={2}
+                  step={0.1}
+                  value={wFts}
+                  onChange={(e) => setWFts(Number(e.target.value))}
+                  className="w-full accent-[#059669]"
+                />
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {weightsInvalid ? (
+                <p role="alert" className="text-xs font-medium text-[#BE123C]">
+                  At least one branch weight (w_vec or w_fts) must be greater than 0.
+                </p>
+              ) : (
+                <p className="font-mono-num text-[11px] text-[#475569]">
+                  RRF = {wVec.toFixed(1)}/({rrfK}+r_vec) + {wFts.toFixed(1)}/({rrfK}+r_fts)
+                </p>
+              )}
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    setTopK(5);
+                    setRrfK(60);
+                    setWVec(1.0);
+                    setWFts(1.0);
+                    executeSearch(activePersona, mode, query, {
+                      topK: 5,
+                      rrfK: 60,
+                      wVec: 1.0,
+                      wFts: 1.0,
+                    });
+                  }}
+                  className="nowrap-control cursor-pointer rounded-md border border-[#64748B] bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60"
+                >
+                  Reset defaults
+                </button>
+                <button
+                  type="button"
+                  disabled={loading || weightsInvalid}
+                  onClick={() => executeSearch(activePersona, mode, query)}
+                  className="nowrap-control cursor-pointer rounded-md bg-[#0F172A] px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60"
+                >
+                  Apply weights
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </form>
@@ -317,7 +369,7 @@ export default function ArenaPage() {
               </span>
             </div>
             <p className="mt-2 font-mono-num text-xs text-[#334155]">
-              {comp.postfilter_dropped_count} restricted slot{comp.postfilter_dropped_count === 1 ? "" : "s"} discarded after global top-{result.top_k} vector scan.
+              {comp.postfilter_dropped_count} restricted slot{comp.postfilter_dropped_count === 1 ? "" : "s"} top-K dropped after global top-{result.top_k} vector scan.
             </p>
             {mode !== "unsafe_postfilter" && (
               <button
@@ -349,7 +401,7 @@ export default function ArenaPage() {
               </span>
             </div>
             <p className="mt-2 font-mono-num text-xs text-[#334155]">
-              Pre-filtered to {comp.hardened_authorized_pool} authorized chunk{comp.hardened_authorized_pool === 1 ? "" : "s"} before HNSW and GIN ranking.
+              Pre-filtered to {comp.hardened_authorized_pool} authorized chunk{comp.hardened_authorized_pool === 1 ? "" : "s"} ({result.rls_trace.blocked_pool_count} pool excluded) before HNSW and GIN ranking.
             </p>
             {mode !== "hardened_rls_rrf" && (
               <button

@@ -30,11 +30,14 @@ export interface ChunkHit {
   fts_rank: number | null;
   ts_rank: number;
   rrf_score: number;
+  chunk_label?: string;
+  rrf_formula?: string;
 }
 
 export interface DroppedCandidate {
   chunk_id: string;
   doc_code: string;
+  chunk_label?: string;
   category: string;
   clearance_required: number;
   allowed_departments: string[];
@@ -97,6 +100,7 @@ export interface QueryResponse {
   citations: ChunkHit[];
   dropped_candidates: DroppedCandidate[];
   blocked_count: number;
+  blocked_metric_kind?: "pool_excluded" | "topk_dropped";
   starved: boolean;
   invariant_ok: boolean;
   rls_trace: RlsSqlTrace;
@@ -156,6 +160,7 @@ export interface AuditLogEntry {
   query_preview: string;
   returned_count: number;
   blocked_count: number;
+  blocked_metric_kind?: "pool_excluded" | "topk_dropped";
   starved: boolean;
   invariant_ok: boolean;
   event_type: string;

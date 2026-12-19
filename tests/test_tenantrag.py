@@ -228,3 +228,142 @@ def test_api_audit_export_csv_formula_safety(client: TestClient) -> None:
     md_res = client.get("/api/audit/export?format=md", headers=headers)
     assert md_res.status_code == 200
     assert "tenantrag Security Compliance Audit Report" in md_res.text
+
+
+def test_weights_validation_and_naive_vector_baseline(client: TestClient) -> None:
+    q_text = "What are our Q4 salary bonus rules and executive severance terms?"
+
+    zero_both = client.post(
+        "/api/query",
+        json={"query": q_text, "persona_id": "intern", "mode": "hardened_rls_rrf", "w_vec": 0.0, "w_fts": 0.0},
+    )
+    assert zero_both.status_code == 422
+
+    # Lexical-only hardened query returns positive RRF scores and formula strings
+    fts_only = client.post(
+        "/api/query",
+        json={"query": "§ 14 UStG invoice", "persona_id": "cfo", "mode": "hardened_rls_rrf", "w_vec": 0.0, "w_fts": 1.0},
+    )
+    assert fts_only.status_code == 200
+    f_data = fts_only.json()
+    assert f_data["blocked_metric_kind"] == "pool_excluded"
+    assert len(f_data["citations"]) >= 1
+    assert f_data["citations"][0]["chunk_label"]
+    assert f_data["citations"][0]["rrf_formula"]
+    assert f_data["citations"][0]["rrf_score"] > 0.0
+
+    # Even with w_vec=0, unsafe post-filter uses unweighted vector-only baseline (non-zero score)
+    unsafe_fts = client.post(
+        "/api/query",
+        json={"query": q_text, "persona_id": "cfo", "mode": "unsafe_postfilter", "w_vec": 0.0, "w_fts": 1.0},
+    )
+    assert unsafe_fts.status_code == 200
+    u_data = unsafe_fts.json()
+    assert u_data["blocked_metric_kind"] == "topk_dropped"
+    assert len(u_data["citations"]) >= 1
+    assert "naive vector-only" in u_data["citations"][0]["rrf_formula"]
+    assert u_data["citations"][0]["rrf_score"] > 0.0
+
+
+def test_duplicate_doc_code_and_workspace_cap(client: TestClient) -> None:
+    headers_a = {"X-Workspace-Id": "ws_cap_alpha_001"}
+    headers_b = {"X-Workspace-Id": "ws_cap_bravo_002"}
+
+    base_payload = {
+        "doc_code": "DUP-DOC-01",
+        "title": "Workspace Policy Document",
+        "category": "Internal Policy",
+        "department": "PUBLIC",
+        "clearance_required": 1,
+        "allowed_departments": ["ALL"],
+        "source_format": "md",
+        "content": "# Policy\nThis document describes standard office expense verification procedures for workspace testing.",
+    }
+    first = client.post("/api/ingest", headers=headers_a, json=base_payload)
+    assert first.status_code == 200
+
+    # Case-insensitive duplicate in same workspace returns 409
+    dup_payload = {**base_payload, "doc_code": "dup-doc-01"}
+    dup = client.post("/api/ingest", headers=headers_a, json=dup_payload)
+    assert dup.status_code == 409
+
+    # Same doc_code allowed in another workspace
+    other_ws = client.post("/api/ingest", headers=headers_b, json=base_payload)
+    assert other_ws.status_code == 200
+
+    # Reach MAX_WORKSPACE_DOCS = 20 custom documents in workspace A
+    for idx in range(2, 21):
+        res = client.post(
+            "/api/ingest",
+            headers=headers_a,
+            json={**base_payload, "doc_code": f"CAP-DOC-{idx:02d}"},
+        )
+        assert res.status_code == 200, f"Unexpected failure at doc {idx}: {res.text}"
+
+    over_cap = client.post(
+        "/api/ingest",
+        headers=headers_a,
+        json={**base_payload, "doc_code": "CAP-DOC-21"},
+    )
+    assert over_cap.status_code == 409
+
+
+def test_workspace_header_overrides_cookie_and_suite_audit_role(client: TestClient) -> None:
+    headers_a = {"X-Workspace-Id": "ws_hdr_alpha_001"}
+    headers_b = {"X-Workspace-Id": "ws_hdr_bravo_002"}
+
+    # Insert doc in workspace A, then send stale cookie for A with explicit header for B
+    res = client.post(
+        "/api/ingest",
+        headers=headers_a,
+        json={
+            "doc_code": "HDR-ONLY-01",
+            "title": "Header Priority Policy",
+            "category": "Internal Policy",
+            "department": "PUBLIC",
+            "clearance_required": 1,
+            "allowed_departments": ["ALL"],
+            "source_format": "txt",
+            "content": "Unique marker HEADERPRIORITY77 must only appear in workspace A, never workspace B.",
+        },
+    )
+    assert res.status_code == 200
+
+    client.cookies.set("tenantrag_ws", "ws_hdr_alpha_001")
+    q_b = client.post(
+        "/api/query",
+        headers=headers_b,
+        json={"query": "HEADERPRIORITY77 policy", "persona_id": "intern"},
+    )
+    assert q_b.status_code == 200
+    assert "HDR-ONLY-01" not in {c["doc_code"] for c in q_b.json()["citations"]}
+
+    # Run leak suite and confirm audit log uses all_roles (L0), not suite (L4)
+    suite_res = client.post("/api/security-suite", headers=headers_b)
+    assert suite_res.status_code == 200
+    audit_res = client.get("/api/audit?limit=10", headers=headers_b)
+    assert audit_res.status_code == 200
+    suite_entries = [e for e in audit_res.json() if e["event_type"] == "leak_suite"]
+    assert len(suite_entries) >= 1
+    assert suite_entries[0]["persona_id"] == "all_roles"
+    assert suite_entries[0]["clearance_level"] == 0
+    assert suite_entries[0]["department"] == "ALL"
+
+
+def test_deterministic_answer_prefers_distinct_doc_codes(client: TestClient) -> None:
+    res = client.post(
+        "/api/query",
+        json={
+            "query": "What are our Q4 salary bonus rules and executive severance terms?",
+            "persona_id": "cfo",
+            "mode": "hardened_rls_rrf",
+            "use_ai": False,
+            "top_k": 5,
+        },
+    )
+    assert res.status_code == 200
+    data = res.json()
+    answer = data["answer"]
+    distinct_codes = {c["doc_code"] for c in data["citations"]}
+    if len(distinct_codes) >= 3:
+        assert answer.count("[CFO-COMP-2026]") <= 1

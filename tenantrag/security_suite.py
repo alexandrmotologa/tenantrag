@@ -284,8 +284,8 @@ async def run_security_suite(
     await storage.record_audit(
         workspace_id=workspace_id,
         tenant_id=DEMO_TENANT_ID,
-        persona_id="suite",
-        clearance_level=4,
+        persona_id="all_roles",
+        clearance_level=0,
         department="ALL",
         retrieval_mode="security_suite",
         query_preview="12-assertion cross-role and cross-tenant leak suite",
@@ -295,7 +295,7 @@ async def run_security_suite(
         invariant_ok=(failed_count == 0),
         event_type="leak_suite",
         latency_ms=total_ms,
-        details={"passed": passed_count, "failed": failed_count},
+        details={"passed": passed_count, "failed": failed_count, "scope": "L1-L4 + cross-tenant"},
     )
 
     return SecuritySuiteResponse(

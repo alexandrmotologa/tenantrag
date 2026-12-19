@@ -41,7 +41,8 @@ USING (
 Inside one PostgreSQL transaction after RLS is applied:
 
 - `vec_matches` takes the top 20 authorized chunks ranked by cosine similarity (`1 - (embedding <=> query_vec)`) using the HNSW index (`vector_cosine_ops`).
-- `fts_matches` takes the top 20 authorized chunks ranked by `ts_rank_cd(fts_tokens, to_tsquery('simple', sanitized_or_terms))` using the GIN index. Using the `simple` dictionary keeps exact identifiers such as `§ 14 UStG`, `ERR-4092`, and `SKU-ENT-900` intact without English stemming, while dropping filler stop words so natural-language questions retain lexical recall.
+- `fts_matches` takes the top 20 authorized chunks ranked by `ts_rank_cd(fts_tokens, to_tsquery('simple', sanitized_or_terms))` using the GIN index. Using the `simple` dictionary keeps exact identifiers such as `ERR-4092` and `SKU-ENT-900` intact without English stemming, while dropping filler stop words so natural-language questions retain lexical recall.
+- **Tokenizer note (`§` symbol):** the local SQLite FTS5 fallback uses `tokenchars '§_-'`, so `§` stays attached to tokens. PostgreSQL's default `'simple'` parser treats `§` as punctuation and indexes `14` and `ustg` separately. Queries containing `§ 14 UStG` match in both engines, though exact punctuation token boundaries differ.
 - `fused` performs a `FULL OUTER JOIN` on `chunk_id` and scores each candidate:
 
 ```text
@@ -49,6 +50,13 @@ RRF(c) = w_vec / (k + r_vec(c)) + w_fts / (k + r_fts(c))
 ```
 
 Default parameters are `k = 60`, `w_vec = 1.0`, `w_fts = 1.0`, and `top_k = 5`. If a chunk matches only one branch, the missing branch contributes `0.0`.
+
+- **Zero-weight handling:** the FastAPI gateway rejects `w_vec + w_fts <= 0` with `422 Unprocessable Entity`. As a defensive safeguard for direct database callers, the PostgreSQL RPC clamps invalid all-zero weights back to `w_vec = 1.0, w_fts = 1.0`.
+- **Unsafe Post-Filter scoring:** when comparing against naive vector-only post-filtering, surviving rows are scored with the unweighted vector baseline `1.0 / (k + r_vec)` rather than hybrid RRF weights, so setting `w_vec = 0` for the hardened test never zeroes out the baseline comparison.
+
+## Demo metadata disclosure on dropped candidates
+
+In `unsafe_postfilter` mode, restricted rows removed after the global top-K vector scan are exposed in `dropped_candidates` using non-sensitive shadow index metadata only (`doc_code`, `chunk_label`, `category`, `clearance_required`, `allowed_departments`, `vec_rank`, and cosine similarity). No restricted chunk body text is stored in the shadow table or returned to the client.
 
 ## Server-side anti-leak invariant
 

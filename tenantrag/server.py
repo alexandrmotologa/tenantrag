@@ -38,7 +38,7 @@ from tenantrag.chunker import (
 )
 from tenantrag.config import Settings, get_settings
 from tenantrag.embeddings import embed_text
-from tenantrag.hybrid_rrf import compute_rrf_score, evaluate_shadow_postfilter
+from tenantrag.hybrid_rrf import chunk_suffix_label, compute_rrf_score, evaluate_shadow_postfilter
 from tenantrag.models import (
     DEMO_TENANT_ID,
     EMBEDDING_MODEL_ID,
@@ -59,6 +59,7 @@ from tenantrag.security_suite import run_security_suite
 from tenantrag.storage import SQLiteStorage, StorageBackend, SupabaseStorage
 
 _WORKSPACE_COOKIE = "tenantrag_ws"
+MAX_WORKSPACE_DOCS = 20
 
 
 @lru_cache(maxsize=1)
@@ -96,10 +97,13 @@ def create_app(storage_override: StorageBackend | None = None, settings_override
         return storage_override or _cached_storage()
 
     def resolve_workspace_id(request: Request, response: Response) -> str:
-        raw = request.cookies.get(_WORKSPACE_COOKIE) or request.headers.get("X-Workspace-Id", "")
-        cleaned = "".join(ch for ch in raw if ch.isalnum() or ch in {"_", "-"})[:48]
-        if len(cleaned) >= 12:
-            return cleaned
+        # Prefer explicit X-Workspace-Id header so API clients are not shadowed by a stale cookie jar
+        header_raw = request.headers.get("X-Workspace-Id", "")
+        cookie_raw = request.cookies.get(_WORKSPACE_COOKIE, "")
+        for candidate in (header_raw, cookie_raw):
+            cleaned = "".join(ch for ch in candidate if ch.isalnum() or ch in {"_", "-"})[:48]
+            if len(cleaned) >= 12:
+                return cleaned
         new_id = f"ws_{secrets.token_hex(12)}"
         settings = get_active_settings()
         response.set_cookie(
@@ -212,6 +216,7 @@ def create_app(storage_override: StorageBackend | None = None, settings_override
             active_hits = rls_hits
             active_dropped = []
             blocked_count = max(0, total_tenant_chunks - auth_pool)
+            blocked_metric_kind = "pool_excluded"
             starved = False
             cte_summary = (
                 f"WITH vec_matches AS (LIMIT 20 HNSW <=>), fts_matches AS (LIMIT 20 GIN 'simple') "
@@ -238,6 +243,7 @@ def create_app(storage_override: StorageBackend | None = None, settings_override
                         document_id=rec.document_id,
                         tenant_id=rec.tenant_id,
                         doc_code=rec.doc_code,
+                        chunk_label=chunk_suffix_label(rec.id),
                         doc_title=rec.doc_title,
                         section_title=rec.section_title,
                         category=rec.category,
@@ -248,11 +254,13 @@ def create_app(storage_override: StorageBackend | None = None, settings_override
                         cosine_similarity=round(float(row["cosine_similarity"]), 6),
                         fts_rank=None,
                         ts_rank=0.0,
-                        rrf_score=compute_rrf_score(v_rank, None, payload.rrf_k, payload.w_vec, 0.0),
+                        rrf_score=compute_rrf_score(v_rank, None, payload.rrf_k, 1.0, 0.0),
+                        rrf_formula=f"naive vector-only: 1.0/({payload.rrf_k}+{v_rank})",
                     )
                 )
             active_dropped = dropped_candidates
             blocked_count = len(active_dropped)
+            blocked_metric_kind = "topk_dropped"
             starved = len(active_hits) < min(payload.top_k, auth_pool) and blocked_count > 0
             cte_summary = (
                 f"NAIVE: SELECT id, embedding <=> $q FROM tenant_chunks LIMIT {payload.top_k} "
@@ -339,6 +347,7 @@ def create_app(storage_override: StorageBackend | None = None, settings_override
             latency_ms=latency_ms,
             details={
                 "synthesis_mode": synthesis_mode,
+                "blocked_metric_kind": blocked_metric_kind,
                 "returned_codes": [h.doc_code for h in active_hits],
                 "dropped_codes": [d.doc_code for d in active_dropped],
             },
@@ -358,6 +367,7 @@ def create_app(storage_override: StorageBackend | None = None, settings_override
             citations=active_hits,
             dropped_candidates=active_dropped,
             blocked_count=blocked_count,
+            blocked_metric_kind=blocked_metric_kind,  # type: ignore[arg-type]
             starved=starved,
             invariant_ok=True,
             rls_trace=RlsSqlTrace(
@@ -398,6 +408,20 @@ def create_app(storage_override: StorageBackend | None = None, settings_override
         workspace_id: str,
         req: IngestRequest,
     ) -> dict[str, Any]:
+        existing_docs = await storage.list_documents(DEMO_TENANT_ID, workspace_id)
+        workspace_docs = [d for d in existing_docs if not d.is_seeded]
+        if len(workspace_docs) >= MAX_WORKSPACE_DOCS:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Workspace document limit reached ({MAX_WORKSPACE_DOCS} custom documents). Delete an existing upload first.",
+            )
+        target_code = req.doc_code.upper()
+        if any(d.doc_code.upper() == target_code for d in existing_docs):
+            raise HTTPException(
+                status_code=409,
+                detail=f"A document with code '{target_code}' already exists in this workspace.",
+            )
+
         normalized = normalize_document_text(req.content, req.source_format)
         chunks_spec = chunk_document(normalized)
         doc_id = f"doc_usr_{uuid.uuid4().hex[:12]}"

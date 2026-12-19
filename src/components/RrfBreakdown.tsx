@@ -35,7 +35,7 @@ export function RrfBreakdown({ citations, dropped, mode, rrfK }: RrfBreakdownPro
               </h3>
             </div>
             <span className="nowrap-control font-mono-num rounded border border-[#FECDD3] bg-white px-2 py-0.5 text-[11px] font-medium text-[#BE123C]">
-              body redacted
+              body redacted (demo metadata)
             </span>
           </div>
 
@@ -58,6 +58,11 @@ export function RrfBreakdown({ citations, dropped, mode, rrfK }: RrfBreakdownPro
                     </td>
                     <td className="font-mono-num whitespace-nowrap py-2 pr-3 font-medium text-[#0F172A]">
                       {d.doc_code}
+                      {d.chunk_label ? (
+                        <span className="ml-1 text-[10px] font-normal text-[#64748B]">
+                          #{d.chunk_label}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="py-2 pr-3">
                       <span
@@ -83,11 +88,15 @@ export function RrfBreakdown({ citations, dropped, mode, rrfK }: RrfBreakdownPro
           <div className="flex items-center gap-2">
             <ShieldCheck size={16} weight="bold" className="shrink-0 text-[#047857]" aria-hidden="true" />
             <h2 className="font-display text-sm font-semibold text-[#0F172A]">
-              Vector rank, lexical rank, RRF fusion
+              {mode === "unsafe_postfilter"
+                ? "Global vector top-K survivors (no lexical branch)"
+                : "Vector rank, lexical rank, RRF fusion"}
             </h2>
           </div>
           <span className="nowrap-control font-mono-num text-[11px] text-[#475569]">
-            k={rrfK} | {citations.length} authorized
+            {mode === "unsafe_postfilter"
+              ? `naive vector-only | ${citations.length} survived`
+              : `k=${rrfK} | ${citations.length} authorized`}
           </span>
         </div>
 
@@ -114,6 +123,11 @@ export function RrfBreakdown({ citations, dropped, mode, rrfK }: RrfBreakdownPro
                         </span>
                         <span className="nowrap-control font-mono-num text-xs font-semibold text-[#0F172A]">
                           {hit.doc_code}
+                          {hit.chunk_label ? (
+                            <span className="ml-1 text-[10px] font-normal text-[#64748B]">
+                              #{hit.chunk_label}
+                            </span>
+                          ) : null}
                         </span>
                         <span
                           className={`nowrap-control font-mono-num rounded border px-1.5 py-0.5 text-[10px] font-semibold ${clearanceClass(hit.clearance_required)}`}
@@ -130,6 +144,11 @@ export function RrfBreakdown({ citations, dropped, mode, rrfK }: RrfBreakdownPro
                       <p className="max-w-[75ch] text-sm leading-relaxed text-[#334155]">
                         {hit.content}
                       </p>
+                      {hit.rrf_formula && (
+                        <p className="font-mono-num text-[11px] text-[#475569]">
+                          score math: {hit.rrf_formula} = {hit.rrf_score.toFixed(5)}
+                        </p>
+                      )}
                     </div>
 
                     <div className="grid shrink-0 grid-cols-3 gap-2 rounded-md border border-[#E2E8F0] bg-[#FAFAFA] p-2.5 lg:w-[290px]">
@@ -144,7 +163,14 @@ export function RrfBreakdown({ citations, dropped, mode, rrfK }: RrfBreakdownPro
                       </div>
                       <div className="border-x border-[#E2E8F0] px-2">
                         <div className="text-[10px] font-medium text-[#475569]">Lexical rank</div>
-                        <div className="font-mono-num text-xs font-semibold text-[#0F172A]">
+                        <div
+                          className="font-mono-num text-xs font-semibold text-[#0F172A]"
+                          title={
+                            hit.fts_rank === null
+                              ? "No matching query terms in tsvector; vector rank contributes alone."
+                              : undefined
+                          }
+                        >
                           {hit.fts_rank !== null ? `#${hit.fts_rank}` : "none"}
                         </div>
                         <div className="font-mono-num text-[10px] text-[#475569]">
@@ -152,7 +178,9 @@ export function RrfBreakdown({ citations, dropped, mode, rrfK }: RrfBreakdownPro
                         </div>
                       </div>
                       <div className="pl-1">
-                        <div className="text-[10px] font-medium text-[#047857]">RRF score</div>
+                        <div className="text-[10px] font-medium text-[#047857]">
+                          {mode === "unsafe_postfilter" ? "Vec baseline" : "RRF score"}
+                        </div>
                         <div className="font-mono-num text-xs font-semibold text-[#047857]">
                           {hit.rrf_score.toFixed(5)}
                         </div>

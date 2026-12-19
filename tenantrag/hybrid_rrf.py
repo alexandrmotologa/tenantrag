@@ -8,6 +8,40 @@ from tenantrag.acl_guard import is_chunk_authorized
 from tenantrag.models import AccessContext, ChunkHit, ChunkRecord, DroppedCandidate
 
 
+def chunk_suffix_label(chunk_id: str) -> str:
+    """Extract a short non-sensitive chunk suffix like 'c1' from a chunk ID."""
+    if "_" in chunk_id:
+        tail = chunk_id.rsplit("_", 1)[-1]
+        if tail and len(tail) <= 8:
+            return tail
+    return chunk_id[-4:]
+
+
+def format_rrf_formula(
+    vec_rank: int | None,
+    fts_rank: int | None,
+    rrf_k: int = 60,
+    w_vec: float = 1.0,
+    w_fts: float = 1.0,
+) -> str:
+    """Return a concise readable breakdown of the RRF calculation."""
+    parts: list[str] = []
+    if vec_rank is not None and vec_rank >= 1 and w_vec > 0:
+        parts.append(f"{w_vec:.1f}/({rrf_k}+{vec_rank})")
+    elif vec_rank is not None and vec_rank >= 1:
+        parts.append("0 (vec weight=0)")
+    else:
+        parts.append("0 (no vec)")
+
+    if fts_rank is not None and fts_rank >= 1 and w_fts > 0:
+        parts.append(f"{w_fts:.1f}/({rrf_k}+{fts_rank})")
+    elif fts_rank is not None and fts_rank >= 1:
+        parts.append("0 (fts weight=0)")
+    else:
+        parts.append("0 (no fts)")
+    return " + ".join(parts)
+
+
 def compute_rrf_score(
     vec_rank: int | None,
     fts_rank: int | None,
@@ -71,6 +105,7 @@ def fuse_ranked_lists(
                 document_id=rec.document_id,
                 tenant_id=rec.tenant_id,
                 doc_code=rec.doc_code,
+                chunk_label=chunk_suffix_label(rec.id),
                 doc_title=rec.doc_title,
                 section_title=rec.section_title,
                 category=rec.category,
@@ -82,6 +117,13 @@ def fuse_ranked_lists(
                 fts_rank=entry["fts_rank"],
                 ts_rank=round(float(entry["ts_rank"]), 6),
                 rrf_score=score,
+                rrf_formula=format_rrf_formula(
+                    vec_rank=entry["vec_rank"],
+                    fts_rank=entry["fts_rank"],
+                    rrf_k=rrf_k,
+                    w_vec=w_vec,
+                    w_fts=w_fts,
+                ),
             )
         )
 
@@ -123,6 +165,7 @@ def evaluate_shadow_postfilter(
                 DroppedCandidate(
                     chunk_id=str(row["chunk_id"]),
                     doc_code=str(row["doc_code"]),
+                    chunk_label=chunk_suffix_label(str(row["chunk_id"])),
                     category=str(row["category"]),
                     clearance_required=clearance_req,
                     allowed_departments=allowed_depts,

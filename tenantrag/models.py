@@ -58,6 +58,7 @@ class ChunkHit(BaseModel):
     document_id: str
     tenant_id: str
     doc_code: str
+    chunk_label: str = ""
     doc_title: str
     section_title: str
     category: str
@@ -69,11 +70,13 @@ class ChunkHit(BaseModel):
     fts_rank: int | None = None
     ts_rank: float = 0.0
     rrf_score: float = 0.0
+    rrf_formula: str = ""
 
 
 class DroppedCandidate(BaseModel):
     chunk_id: str
     doc_code: str
+    chunk_label: str = ""
     category: str
     clearance_required: int = Field(ge=1, le=4)
     allowed_departments: list[str]
@@ -151,6 +154,7 @@ class QueryResponse(BaseModel):
     citations: list[ChunkHit]
     dropped_candidates: list[DroppedCandidate]
     blocked_count: int
+    blocked_metric_kind: Literal["pool_excluded", "topk_dropped"] = "pool_excluded"
     starved: bool
     invariant_ok: bool
     rls_trace: RlsSqlTrace

@@ -36,18 +36,37 @@ def _deterministic_verbatim_answer(
         )
 
     q_tokens = set(tokenize_simple(query))
+    # Prefer up to 3 distinct document codes first to avoid duplicate citations when one doc has multiple top chunks
+    ordered_hits: list[ChunkHit] = []
+    seen_docs: set[str] = set()
+    for hit in hits:
+        if hit.doc_code not in seen_docs:
+            ordered_hits.append(hit)
+            seen_docs.add(hit.doc_code)
+            if len(ordered_hits) >= 3:
+                break
+    if len(ordered_hits) < 3:
+        used_ids = {h.id for h in ordered_hits}
+        for hit in hits:
+            if hit.id not in used_ids:
+                ordered_hits.append(hit)
+                if len(ordered_hits) >= 3:
+                    break
+
     extracted: list[str] = []
-    for hit in hits[:3]:
+    seen_sentences: set[str] = set()
+    for hit in ordered_hits:
         sentences = _SENTENCE_SPLIT_RE.split(hit.content.strip())
         scored = []
         for sent in sentences:
             s_clean = sent.strip()
-            if not s_clean:
+            if not s_clean or s_clean in seen_sentences:
                 continue
             overlap = len(q_tokens & set(tokenize_simple(s_clean)))
             scored.append((overlap, s_clean))
         scored.sort(key=lambda item: -item[0])
         chosen = scored[0][1] if scored else hit.content.strip()
+        seen_sentences.add(chosen)
         extracted.append(f"{chosen} [{hit.doc_code}]")
 
     summary = " ".join(extracted)

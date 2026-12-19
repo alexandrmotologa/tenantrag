@@ -115,7 +115,9 @@ export default function AuditPage() {
                       {e.event_type}
                     </td>
                     <td className="font-mono-num py-2.5 pr-3 text-[#334155]">
-                      {e.persona_id} (L{e.clearance_level})
+                      {e.persona_id === "all_roles"
+                        ? "all roles"
+                        : `${e.persona_id} (L${e.clearance_level})`}
                     </td>
                     <td className="font-mono-num py-2.5 pr-3 text-[#475569]">
                       {e.retrieval_mode}
@@ -124,7 +126,13 @@ export default function AuditPage() {
                       {e.returned_count}
                     </td>
                     <td className="font-mono-num py-2.5 pr-3 text-right text-[#B45309]">
-                      {e.blocked_count}
+                      {e.event_type === "query"
+                        ? `${e.blocked_count} ${
+                            e.details?.blocked_metric_kind === "topk_dropped"
+                              ? "drop"
+                              : "pool"
+                          }`
+                        : e.blocked_count}
                     </td>
                     <td className="py-2.5 pr-3">
                       <span

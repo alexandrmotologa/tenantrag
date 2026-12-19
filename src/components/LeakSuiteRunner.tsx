@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle, Play, ShieldWarning, SpinnerGap } from "@phosphor-icons/react";
+import { CheckCircle, DownloadSimple, Play, ShieldWarning, SpinnerGap } from "@phosphor-icons/react";
 import { runSecuritySuiteApi } from "@/lib/api";
 import type { SecuritySuiteResponse } from "@/lib/types";
 
@@ -26,6 +26,49 @@ export function LeakSuiteRunner({ onSuiteComplete }: LeakSuiteRunnerProps) {
     } finally {
       setRunning(false);
     }
+  }
+
+  function downloadBlob(content: string, mimeType: string, filename: string) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportSuiteJson() {
+    if (!result) return;
+    downloadBlob(
+      JSON.stringify(result, null, 2),
+      "application/json;charset=utf-8",
+      "tenantrag-leak-suite.json"
+    );
+  }
+
+  function exportSuiteMarkdown() {
+    if (!result) return;
+    const rows = result.assertions.map(
+      (a) =>
+        `| ${a.id} | ${a.passed ? "PASS" : "FAIL"} | ${a.persona_id} | ${a.title.replace(/\|/g, "\\|")} | ${a.actual.replace(/\|/g, "\\|")} | ${a.latency_ms.toFixed(1)} ms |`
+    );
+    const md = [
+      "# tenantrag 12-Assertion Leak Suite Report",
+      "",
+      `- Executed at: \`${result.executed_at}\``,
+      `- Backend: \`${result.storage_backend}\``,
+      `- Result: \`${result.passed_count}/${result.total_assertions}\` passed (${result.zero_leaks_verified ? "0 leaks" : "failures detected"})`,
+      `- Total latency: \`${result.total_latency_ms.toFixed(1)} ms\``,
+      "",
+      "| ID | Status | Role | Assertion | Actual | Time |",
+      "| --- | --- | --- | --- | --- | ---: |",
+      ...rows,
+      "",
+    ].join("\n");
+    downloadBlob(md, "text/markdown;charset=utf-8", "tenantrag-leak-suite.md");
   }
 
   return (
@@ -94,8 +137,26 @@ export function LeakSuiteRunner({ onSuiteComplete }: LeakSuiteRunnerProps) {
                 {result.zero_leaks_verified ? "0 leaks" : `${result.failed_count} failed`}
               </span>
             </div>
-            <div className="font-mono-num text-xs text-[#475569]">
-              {result.storage_backend} | {result.total_latency_ms.toFixed(1)} ms
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-num text-xs text-[#475569]">
+                {result.storage_backend} | {result.total_latency_ms.toFixed(1)} ms
+              </span>
+              <button
+                type="button"
+                onClick={exportSuiteJson}
+                className="no-print nowrap-control flex cursor-pointer items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+              >
+                <DownloadSimple size={12} weight="bold" aria-hidden="true" />
+                Suite JSON
+              </button>
+              <button
+                type="button"
+                onClick={exportSuiteMarkdown}
+                className="no-print nowrap-control flex cursor-pointer items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+              >
+                <DownloadSimple size={12} weight="bold" aria-hidden="true" />
+                Suite MD
+              </button>
             </div>
           </div>
 

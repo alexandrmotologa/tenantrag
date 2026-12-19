@@ -19,6 +19,35 @@ const ROLE_OPTIONS: { id: PersonaId; label: string }[] = [
 
 const DEPT_OPTIONS = ["ALL", "PUBLIC", "SALES", "HR", "FINANCE", "EXEC"];
 
+const DEFAULT_ALLOWED_BY_OWNER: Record<string, string[]> = {
+  PUBLIC: ["ALL"],
+  SALES: ["SALES", "FINANCE", "EXEC"],
+  HR: ["HR", "EXEC"],
+  FINANCE: ["FINANCE", "EXEC"],
+  EXEC: ["EXEC"],
+};
+
+function defaultAllowedForOwner(ownerDept: string): string[] {
+  return DEFAULT_ALLOWED_BY_OWNER[ownerDept] ?? ["ALL"];
+}
+
+function deriveCodeFromFilename(filename: string): string {
+  const stem = filename.replace(/\.[^.]+$/, "");
+  const cleaned = stem
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]+/g, "-")
+    .replace(/^[^A-Z0-9]+/, "")
+    .replace(/-+/g, "-")
+    .replace(/[-_]+$/, "");
+  return cleaned.slice(0, 32);
+}
+
+function deriveTitleFromFilename(filename: string): string {
+  const stem = filename.replace(/\.[^.]+$/, "");
+  const cleaned = stem.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return cleaned.slice(0, 140);
+}
+
 export default function CorpusPage() {
   const [personaId, setPersonaId] = useState<PersonaId>("intern");
   const [docs, setDocs] = useState<DocumentRecord[]>([]);
@@ -53,6 +82,28 @@ export default function CorpusPage() {
   useEffect(() => {
     loadDocs(personaId);
   }, [personaId, loadDocs]);
+
+  function handleOwnerDeptChange(nextDept: string) {
+    setDepartment(nextDept);
+    setAllowedDepts(defaultAllowedForOwner(nextDept));
+  }
+
+  function handleFileChange(file: File | null) {
+    setSelectedFile(file);
+    if (!file) return;
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    if (ext === "md" || ext === "txt" || ext === "json") {
+      setSourceFormat(ext);
+    }
+    if (!docCode.trim()) {
+      const derivedCode = deriveCodeFromFilename(file.name);
+      if (derivedCode) setDocCode(derivedCode);
+    }
+    if (!title.trim()) {
+      const derivedTitle = deriveTitleFromFilename(file.name);
+      if (derivedTitle.length >= 3) setTitle(derivedTitle);
+    }
+  }
 
   function toggleAllowedDept(dept: string) {
     setAllowedDepts((prev) => {
@@ -239,6 +290,7 @@ export default function CorpusPage() {
                         >
                           <Trash size={12} weight="bold" aria-hidden="true" />
                           Delete
+                          <span className="sr-only"> {doc.doc_code}</span>
                         </button>
                       )}
                     </td>
@@ -313,7 +365,7 @@ export default function CorpusPage() {
               <select
                 id="doc-dept"
                 value={department}
-                onChange={(e) => setDepartment(e.target.value)}
+                onChange={(e) => handleOwnerDeptChange(e.target.value)}
                 className="h-9 w-full rounded-md border border-[#64748B] bg-white px-2.5 text-xs text-[#0F172A]"
               >
                 {["PUBLIC", "SALES", "HR", "FINANCE", "EXEC"].map((d) => (
@@ -341,13 +393,14 @@ export default function CorpusPage() {
             </div>
             <div>
               <label htmlFor="doc-format" className="mb-1 block text-xs font-medium text-[#334155]">
-                Format
+                {selectedFile ? "Format (from file)" : "Format"}
               </label>
               <select
                 id="doc-format"
+                disabled={Boolean(selectedFile)}
                 value={sourceFormat}
                 onChange={(e) => setSourceFormat(e.target.value as SourceFormat)}
-                className="h-9 w-full rounded-md border border-[#64748B] bg-white px-2.5 font-mono-num text-xs text-[#0F172A]"
+                className="h-9 w-full rounded-md border border-[#64748B] bg-white px-2.5 font-mono-num text-xs text-[#0F172A] disabled:bg-[#F8FAFC] disabled:text-[#64748B]"
               >
                 <option value="md">Markdown (.md)</option>
                 <option value="txt">Plain text (.txt)</option>
@@ -357,9 +410,18 @@ export default function CorpusPage() {
           </div>
 
           <fieldset>
-            <legend className="mb-1.5 text-xs font-medium text-[#334155]">
-              Allowed departments
-            </legend>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <legend className="text-xs font-medium text-[#334155]">
+                Allowed departments
+              </legend>
+              <button
+                type="button"
+                onClick={() => setAllowedDepts(defaultAllowedForOwner(department))}
+                className="nowrap-control cursor-pointer rounded border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-medium text-[#334155] transition-colors hover:bg-[#F8FAFC]"
+              >
+                Match owner
+              </button>
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {DEPT_OPTIONS.map((dept) => {
                 const checked = allowedDepts.includes(dept);
@@ -384,13 +446,13 @@ export default function CorpusPage() {
 
           <div>
             <label htmlFor="doc-file" className="mb-1 block text-xs font-medium text-[#334155]">
-              Upload file (optional, max 4 MB)
+              Upload file (optional, max 4 MB / 20,000 chars)
             </label>
             <input
               id="doc-file"
               type="file"
               accept=".md,.txt,.json"
-              onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
               className="block w-full text-xs text-[#334155] file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-[#CBD5E1] file:bg-[#F8FAFC] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#0F172A]"
             />
           </div>
